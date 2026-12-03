@@ -1,0 +1,51 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+const rawBase = import.meta.env.BASE_URL;
+const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
+const { frontmatter = {} } = Astro.props as { frontmatter?: Record<string, any> };
+
+const title: string = frontmatter.title ?? '제목 없음';
+const description: string | undefined = frontmatter.description;
+const brand: string | undefined = frontmatter.brand;
+const collection: string | undefined = frontmatter.collection;
+const tags: string[] = Array.isArray(frontmatter.tags) ? frontmatter.tags : [];
+
+const date = frontmatter.pubDate ? new Date(frontmatter.pubDate) : undefined;
+const validDate = date && !Number.isNaN(date.getTime()) ? date : undefined;
+
+const dateText = validDate
+  ? `${validDate.getFullYear()}.${String(validDate.getMonth() + 1).padStart(2, '0')}.${String(
+      validDate.getDate(),
+    ).padStart(2, '0')}`
+  : '';
+
+const isoDate = validDate ? validDate.toISOString().slice(0, 10) : undefined;
+
+const kicker = [brand, collection].filter(Boolean).join(' — ');
+---
+
+<BaseLayout title={title} description={description}>
+  <article>
+    <header class="post-head">
+      {kicker && <p class="kicker">{kicker}</p>}
+      <h1 class="post-h1">{title}</h1>
+      {description && <p class="post-deck">{description}</p>}
+      <div class="post-meta">
+        {dateText && <time datetime={isoDate}>{dateText}</time>}
+        {tags.length > 0 && <span>{tags.join(' · ')}</span>}
+      </div>
+    </header>
+
+    <hr class="post-rule" />
+
+    <div class="prose">
+      <slot />
+    </div>
+
+    <nav class="post-foot">
+      <a class="back-link" href={base}>← 목록으로</a>
+    </nav>
+  </article>
+</BaseLayout>
